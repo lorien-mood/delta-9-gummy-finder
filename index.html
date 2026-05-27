@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Delta-9 Gummy Finder Quiz | Mood</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: transparent;
+      color: #1B3A2F;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ===== WIDGET WRAPPER ===== */
+    .widget-wrapper {
+      max-width: 580px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .widget-card {
+      background: #FFFFFF;
+      border-radius: 20px;
+      border: 1px solid rgba(27, 58, 47, 0.08);
+      box-shadow: 0 4px 24px rgba(27, 58, 47, 0.06);
+      overflow: hidden;
+    }
+
+    /* ===== HEADER ===== */
+    .widget-header {
+      text-align: center;
+      padding: 28px 24px 8px;
+    }
+
+    .widget-header h2 {
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      font-size: 22px;
+      color: #1B3A2F;
+      margin-bottom: 6px;
+      line-height: 1.3;
+    }
+
+    .widget-header p {
+      font-size: 13px;
+      color: #7A8B82;
+      font-weight: 400;
+      line-height: 1.5;
+    }
+
+    /* ===== PROGRESS BAR ===== */
+    .progress-track {
+      display: flex;
+      gap: 6px;
+      padding: 16px 24px 0;
+    }
+
+    .progress-segment {
+      flex: 1;
+      height: 4px;
+      border-radius: 2px;
+      background: rgba(27, 58, 47, 0.08);
+      transition: background 0.4s ease;
+    }
+
+    .progress-segment.active {
+      background: #1B3A2F;
+    }
+
+    .progress-segment.complete {
+      background: #2A5C47;
+    }
+
+    /* ===== STEP CONTENT ===== */
+    .step-container {
+      padding: 20px 24px 24px;
+      min-height: 260px;
+      position: relative;
+    }
+
+    .step {
+      opacity: 0;
+      transform: translateX(20px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      position: absolute;
+      top: 20px;
+      left: 24px;
+      right: 24px;
+      pointer-events: none;
+    }
+
+    .step.active {
+      opacity: 1;
+      transform: translateX(0);
+      position: relative;
+      top: auto;
+      left: auto;
+      right: auto;
+      pointer-events: auto;
+    }
+
+    .step.exit-left {
+      opacity: 0;
+      transform: translateX(-20px);
+    }
+
+    .step-question {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      color: #1B3A2F;
+      margin-bottom: 16px;
+      line-height: 1.4;
+    }
+
+    .step-number {
+      font-size: 12px;
+      font-weight: 500;
+      color: #A0ADA6;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    /* ===== OPTION PILLS ===== */
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-pill {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(27, 58, 47, 0.12);
+      background: #FFFFFF;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .option-pill:hover {
+      border-color: rgba(27, 58, 47, 0.25);
+      background: rgba(27, 58, 47, 0.02);
+    }
+
+    .option-pill:active,
+    .option-pill.selected {
+      border-color: #1B3A2F;
+      background: rgba(27, 58, 47, 0.06);
+    }
+
+    .option-pill.selected {
+      box-shadow: 0 0 0 1px #1B3A2F;
+    }
+
+    .option-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: #F8F6F2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+      transition: background 0.25s ease;
+    }
+
+    .option-pill.selected .option-icon {
+      background: rgba(27, 58, 47, 0.1);
+    }
+
+    .option-text {
+      flex: 1;
+    }
+
+    .option-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1B3A2F;
+      line-height: 1.3;
+    }
+
+    .option-desc {
+      font-size: 12px;
+      color: #7A8B82;
+      margin-top: 2px;
+      line-height: 1.4;
+    }
+
+    .option-check {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid rgba(27, 58, 47, 0.15);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.25s ease;
+    }
+
+    .option-pill.selected .option-check {
+      border-color: #1B3A2F;
+      background: #1B3A2F;
+    }
+
+    .option-check-inner {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      opacity: 0;
+      transform: scale(0);
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .option-pill.selected .option-check-inner {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* ===== RESULT CARD ===== */
+    .result-wrapper {
+      text-align: center;
+    }
+
+    .result-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #2A5C47;
+      background: rgba(42, 92, 71, 0.08);
+      padding: 5px 12px;
+      border-radius: 20px;
+      margin-bottom: 16px;
+    }
+
+    .result-name {
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      font-size: 20px;
+      color: #1B3A2F;
+      line-height: 1.3;
+      margin-bottom: 12px;
+    }
+
+    .result-stats {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .stat-chip {
+      background: #F8F6F2;
+      border-radius: 10px;
+      padding: 8px 14px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 15px;
+      font-weight: 700;
+      color: #1B3A2F;
+      display: block;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: #A0ADA6;
+      font-weight: 500;
+    }
+
+    .result-why {
+      font-size: 14px;
+      color: #4A5D53;
+      line-height: 1.6;
+      margin-bottom: 20px;
+      padding: 0 8px;
+    }
+
+    .result-cta {
+      display: inline-block;
+      background: #1B3A2F;
+      color: #FFFFFF;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 13px 32px;
+      border-radius: 12px;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      border: none;
+      cursor: pointer;
+      letter-spacing: 0.2px;
+    }
+
+    .result-cta:hover {
+      background: #2A5C47;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(27, 58, 47, 0.2);
+    }
+
+    .result-cta:active {
+      transform: translateY(0);
+    }
+
+    /* ===== BACK / RESTART BUTTONS ===== */
+    .nav-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 24px 16px;
+    }
+
+    .back-btn,
+    .restart-btn {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      color: #7A8B82;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 6px 0;
+      transition: color 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .back-btn:hover,
+    .restart-btn:hover {
+      color: #1B3A2F;
+    }
+
+    .back-btn svg,
+    .restart-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .nav-spacer {
+      flex: 1;
+    }
+
+    /* ===== MOBILE ===== */
+    @media (max-width: 420px) {
+      .widget-wrapper {
+        padding: 8px;
+      }
+
+      .widget-header {
+        padding: 22px 18px 6px;
+      }
+
+      .widget-header h2 {
+        font-size: 19px;
+      }
+
+      .step-container {
+        padding: 16px 18px 20px;
+        min-height: 240px;
+      }
+
+      .step {
+        left: 18px;
+        right: 18px;
+      }
+
+      .option-pill {
+        padding: 12px 14px;
+      }
+
+      .option-label {
+        font-size: 13px;
+      }
+
+      .result-stats {
+        gap: 6px;
+      }
+
+      .stat-chip {
+        padding: 7px 10px;
+      }
+
+      .nav-row {
+        padding: 0 18px 12px;
+      }
+
+      .progress-track {
+        padding: 14px 18px 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="widget-wrapper">
+    <div class="widget-card">
+
+      <!-- Header -->
+      <div class="widget-header">
+        <h2>Find Your Perfect Mood Gummy</h2>
+        <p>Answer 3 quick questions for a personalized recommendation</p>
+      </div>
+
+      <!-- Progress -->
+      <div class="progress-track">
+        <div class="progress-segment active" id="prog-1"></div>
+        <div class="progress-segment" id="prog-2"></div>
+        <div class="progress-segment" id="prog-3"></div>
+      </div>
+
+      <!-- Steps -->
+      <div class="step-container" id="step-container">
+
+        <!-- Step 1: Experience Level -->
+        <div class="step active" id="step-1">
+          <span class="step-number">Step 1 of 3</span>
+          <p class="step-question">What is your experience level with THC gummies?</p>
+          <div class="options-grid">
+            <div class="option-pill" data-step="1" data-value="new" onclick="selectOption(this)">
+              <div class="option-icon">🌱</div>
+              <div class="option-text">
+                <div class="option-label">New to THC</div>
+                <div class="option-desc">Never tried a gummy or just starting out</div>
+              </div>
+              <div class="option-check"><div class="option-check-inner"></div></div>
+            </div>
+            <div class="option-pill" data-step="1" data-value="some" onclick="selectOption(this)">
+              <div class="option-icon">🌿</div>
+              <div class="option-text">
+                <div class="option-label">Some experience</div>
+                <div class="option-desc">Tried edibles a few times, know the basics</div>
+              </div>
+              <div class="option-check"><div class="option-check-inner"></div></div>
+            </div>
+            <div class="option-pill" data-step="1" data-value="regular" onclick="selectOption(this)">
+              <div class="option-icon">🌲</div>
+              <div class="option-text">
+                <div class="option-label">Regular user</div>
+                <div class="option-desc">I know what I like and what works for me</div>
+              </div>
+              <div class="option-check"><div class="option-check-inner"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Desired Experience -->
+        <div class="step" id="step-2">
+          <span class="step-number">Step 2 of 3</span>
+          <p class="step-question">What kind of experience are you looking for?</p>
+          <div class="options-grid">
+            <div class="option-pill" data-step="2" data-value="classic" onclick="selectOption(this)">
+              <div class="option-icon">✨</div>
+              <div class="option-text">
+                <div class="option-label">Everyday classic</div>
+                <div class="option-desc">A balanced, reliable go-to gummy</div>
+              </div>
+              <div class="option-check"><div class="option-check-inner"></div></div>
+            </div>
+            <div class="option-pill" data-step="2" data-value="daytime" onclick="selectOption(this)">
+              <div class="option-icon">☀️</div>
+              <div class="option-text">
+                <div class="option-label">Daytime energy and focus</div>
+                <div class="option-desc">Stay sharp and uplifted</div>
+              </div>
+              <div class="option-check"><div class="option-check-inner"></div></div>
+            </div>
+            <div class="option-pill" data-step="2" data-value="rest" onclick="selectOption(this)">
+              <div class="option-icon">🌙</div>
+              <div class="option-text">
+                <div class="option-label">Nighttime rest</div>
+                <div class="option-desc">Wind down and ease into the evening</div>
+              </div>
+              <div class="option-check"><div class="option-check-inner"></div></div>
+            </div>
+            <div class="option-pill" data-step="2" data-value="social" onclick="selectOption(this)">
+              <div class="option-icon">🎨</div>
+              <div class="option-text">
+                <div class="option-label">Social and creative</div>
+                <div class="option-desc">Uplift the vibe for hangouts or creative time</div>
+              </div>
+              <div class="option-check"><div class="option-check-inner"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Onset Preference -->
+        <div class="step" id="step-3">
+          <span class="step-number">Step 3 of 3</span>
+          <p class="step-question">How quickly do you want to feel it?</p>
+          <div class="options-grid">
+            <div class="option-pill" data-step="3" data-value="standard" onclick="selectOption(this)">
+              <div class="option-icon">🕐</div>
+              <div class="option-text">
+                <div class="option-label">I can wait</div>
+                <div class="option-desc">Standard onset, 45 minutes to 2 hours</div>
+              </div>
+              <div class="option-check"><div class="option-check-inner"></div></div>
+            </div>
+            <div class="option-pill" data-step="3" data-value="fast" onclick="selectOption(this)">
+              <div class="option-icon">⚡</div>
+              <div class="option-text">
+                <div class="option-label">I want it faster</div>
+                <div class="option-desc">Fast-acting nano formula, 15 to 30 minutes</div>
+              </div>
+              <div class="option-check"><div class="option-check-inner"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Result -->
+        <div class="step" id="step-result">
+          <div class="result-wrapper">
+            <div class="result-badge">Your Match</div>
+            <div class="result-name" id="result-name"></div>
+            <div class="result-stats">
+              <div class="stat-chip">
+                <span class="stat-value" id="result-thc"></span>
+                <span class="stat-label">THC Amount</span>
+              </div>
+              <div class="stat-chip">
+                <span class="stat-value" id="result-onset"></span>
+                <span class="stat-label">Onset</span>
+              </div>
+              <div class="stat-chip">
+                <span class="stat-value" id="result-price"></span>
+                <span class="stat-label">From</span>
+              </div>
+              <div class="stat-chip">
+                <span class="stat-value" id="result-reviews"></span>
+                <span class="stat-label">Reviews</span>
+              </div>
+            </div>
+            <p class="result-why" id="result-why"></p>
+            <a class="result-cta" id="result-link" href="#" target="_blank" rel="noopener">View on Mood</a>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Navigation -->
+      <div class="nav-row" id="nav-row">
+        <button class="back-btn" id="back-btn" onclick="goBack()" style="visibility: hidden;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          Back
+        </button>
+        <div class="nav-spacer"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    /* ===== PRODUCT DATA ===== */
+    var products = {
+      /* Key format: experience_occasion_onset */
+      /* New to THC */
+      "new_classic_standard": {
+        name: "Micro-Dose Delta-9 THC Gummies",
+        thc: "Low THC + CBD",
+        onset: "45-120 min",
+        price: "Verify",
+        reviews: "Verify",
+        url: "https://mood.com/product/micro-dose-delta-9-thc-gummies",
+        why: "A gentle, beginner-friendly formula with CBD for balance. The lower THC amount makes it easy to find your comfort zone without overdoing it."
+      },
+      "new_daytime_standard": {
+        name: "Micro-Dose Delta-9 THC Gummies",
+        thc: "Low THC + CBD",
+        onset: "45-120 min",
+        price: "Verify",
+        reviews: "Verify",
+        url: "https://mood.com/product/micro-dose-delta-9-thc-gummies",
+        why: "For beginners exploring daytime use, starting with a micro amount lets you gauge how THC affects your focus and energy before moving up."
+      },
+      "new_rest_standard": {
+        name: "Micro-Dose Delta-9 THC Gummies",
+        thc: "Low THC + CBD",
+        onset: "45-120 min",
+        price: "Verify",
+        reviews: "Verify",
+        url: "https://mood.com/product/micro-dose-delta-9-thc-gummies",
+        why: "Even for nighttime rest, beginners should start with a low amount. The CBD in this formula adds a calming layer that pairs well with winding down."
+      },
+      "new_social_standard": {
+        name: "Micro-Dose Delta-9 THC Gummies",
+        thc: "Low THC + CBD",
+        onset: "45-120 min",
+        price: "Verify",
+        reviews: "Verify",
+        url: "https://mood.com/product/micro-dose-delta-9-thc-gummies",
+        why: "A micro amount is the smartest entry point for social settings. Enough to feel a gentle uplift without worrying about taking too much your first time."
+      },
+      "new_classic_fast": {
+        name: "Rapid Onset Delta-9 THC Gummies",
+        thc: "15mg (nano)",
+        onset: "15-30 min",
+        price: "$29",
+        reviews: "4,500+",
+        url: "https://mood.com/product/rapid-onset-delta-9-thc-gummies",
+        why: "If you are new but want faster feedback, nano-emulsion delivers effects in 15 to 30 minutes so you will know sooner how you feel. Consider starting with half a gummy."
+      },
+      "new_daytime_fast": {
+        name: "Rapid Onset Delta-9 THC Gummies",
+        thc: "15mg (nano)",
+        onset: "15-30 min",
+        price: "$29",
+        reviews: "4,500+",
+        url: "https://mood.com/product/rapid-onset-delta-9-thc-gummies",
+        why: "Fast-acting nano formula that lets beginners feel effects sooner. Start with half a gummy to keep the amount manageable for daytime use."
+      },
+      "new_rest_fast": {
+        name: "Rapid Onset Delta-9 THC Gummies",
+        thc: "15mg (nano)",
+        onset: "15-30 min",
+        price: "$29",
+        reviews: "4,500+",
+        url: "https://mood.com/product/rapid-onset-delta-9-thc-gummies",
+        why: "Fast onset means you will not be waiting an hour before bed wondering if it is working. Start with half a gummy if you are brand new."
+      },
+      "new_social_fast": {
+        name: "Rapid Onset Delta-9 THC Gummies",
+        thc: "15mg (nano)",
+        onset: "15-30 min",
+        price: "$29",
+        reviews: "4,500+",
+        url: "https://mood.com/product/rapid-onset-delta-9-thc-gummies",
+        why: "Quick onset is ideal for social timing. Start with half a gummy so you can ease in and enjoy the vibe without guessing when it will kick in."
+      },
+
+      /* Some experience */
+      "some_classic_standard": {
+        name: "15mg Delta-9 THC Gummies",
+        thc: "15mg THC + 15mg CBD",
+        onset: "45-120 min",
+        price: "$19",
+        reviews: "14,000+",
+        url: "https://mood.com/product/15mg-delta-9-thc-gummies",
+        why: "Mood's best-seller for a reason. The 15mg THC paired with 15mg CBD delivers a balanced, smooth experience that over 14,000 reviewers keep coming back to."
+      },
+      "some_daytime_standard": {
+        name: "Morning Delta-9 THC Gummies",
+        thc: "15mg THC",
+        onset: "45-120 min",
+        price: "$29",
+        reviews: "4,800+",
+        url: "https://mood.com/product/morning-delta-9-thc-gummies",
+        why: "Specifically formulated for daytime use. The Morning gummy is designed to support energy and mental clarity without the heaviness of a standard edible."
+      },
+      "some_rest_standard": {
+        name: "Sleepytime Delta-9 THC Gummies",
+        thc: "15mg THC + CBN",
+        onset: "45-120 min",
+        price: "$29",
+        reviews: "9,400+",
+        url: "https://mood.com/product/sleepytime-delta-9-thc-gummies",
+        why: "The CBN in this formula adds a layer of deep relaxation on top of the THC. Over 9,400 reviews and a 4.61 average rating speak to how well it works for winding down."
+      },
+      "some_social_standard": {
+        name: "Epic Euphoria THC Gummies",
+        thc: "15mg THC + mushrooms",
+        onset: "45-120 min",
+        price: "$35",
+        reviews: "1,600+",
+        url: "https://mood.com/product/epic-euphoria-thc-gummies",
+        why: "A functional mushroom blend paired with THC for creative energy and social uplift. Great for hangouts, creative projects, or anytime you want a mood boost."
+      },
+      "some_classic_fast": {
+        name: "Rapid Onset Delta-9 THC Gummies",
+        thc: "15mg (nano)",
+        onset: "15-30 min",
+        price: "$29",
+        reviews: "4,500+",
+        url: "https://mood.com/product/rapid-onset-delta-9-thc-gummies",
+        why: "Same dependable 15mg amount but with nano-emulsion for effects in 15 to 30 minutes. Ideal when you do not want to wait an hour to feel it."
+      },
+      "some_daytime_fast": {
+        name: "Rapid Onset Delta-9 THC Gummies",
+        thc: "15mg (nano)",
+        onset: "15-30 min",
+        price: "$29",
+        reviews: "4,500+",
+        url: "https://mood.com/product/rapid-onset-delta-9-thc-gummies",
+        why: "Quick onset for daytime use means you can time it precisely. Effects arrive in 15 to 30 minutes and may not linger as long into the evening."
+      },
+      "some_rest_fast": {
+        name: "Rapid Onset Delta-9 THC Gummies",
+        thc: "15mg (nano)",
+        onset: "15-30 min",
+        price: "$29",
+        reviews: "4,500+",
+        url: "https://mood.com/product/rapid-onset-delta-9-thc-gummies",
+        why: "When you want to transition into rest mode quickly. Take it 30 minutes before you want to start winding down instead of planning an hour ahead."
+      },
+      "some_social_fast": {
+        name: "Rapid Onset Delta-9 THC Gummies",
+        thc: "15mg (nano)",
+        onset: "15-30 min",
+        price: "$29",
+        reviews: "4,500+",
+        url: "https://mood.com/product/rapid-onset-delta-9-thc-gummies",
+        why: "Perfect for social timing. Take it when the evening starts and you will feel it by the time the conversation gets going."
+      },
+
+      /* Regular user */
+      "regular_classic_standard": {
+        name: "30mg Delta-9 THC Gummies",
+        thc: "30mg THC",
+        onset: "45-120 min",
+        price: "Verify",
+        reviews: "Verify",
+        url: "https://mood.com/product/30mg-delta-9-thc-gummies",
+        why: "For regular users who know their preference, 30mg delivers a stronger, fuller experience without needing to double up on a lower-amount gummy."
+      },
+      "regular_daytime_standard": {
+        name: "Mind Magic THC Gummies",
+        thc: "THC + nootropics",
+        onset: "45-120 min",
+        price: "$35",
+        reviews: "800+",
+        url: "https://mood.com/product/mind-magic-thc-gummies",
+        why: "A nootropic-enhanced formula designed for focus and mental clarity. Regular users will appreciate the functional layer that goes beyond a standard gummy."
+      },
+      "regular_rest_standard": {
+        name: "Sleepytime Delta-9 THC Gummies",
+        thc: "15mg THC + CBN",
+        onset: "45-120 min",
+        price: "$29",
+        reviews: "9,400+",
+        url: "https://mood.com/product/sleepytime-delta-9-thc-gummies",
+        why: "Even experienced users rate this one at 4.61 stars. The THC and CBN combination is purpose-built for deep nighttime rest and has earned over 9,400 reviews."
+      },
+      "regular_social_standard": {
+        name: "Epic Euphoria THC Gummies",
+        thc: "15mg THC + mushrooms",
+        onset: "45-120 min",
+        price: "$35",
+        reviews: "1,600+",
+        url: "https://mood.com/product/epic-euphoria-thc-gummies",
+        why: "The functional mushroom and THC combination creates a unique creative and social experience that regular users find hits differently than a standard gummy."
+      },
+      "regular_classic_fast": {
+        name: "Hero Dose Rapid Onset THC Gummies",
+        thc: "Strong (nano)",
+        onset: "15-30 min",
+        price: "$39",
+        reviews: "7,400+",
+        url: "https://mood.com/product/hero-dose-rapid-onset-thc-gummies",
+        why: "The strongest fast-acting gummy in Mood's lineup. Built for experienced users who want both potency and speed, with a 4.48 rating across over 7,400 reviews."
+      },
+      "regular_daytime_fast": {
+        name: "Hero Dose Rapid Onset THC Gummies",
+        thc: "Strong (nano)",
+        onset: "15-30 min",
+        price: "$39",
+        reviews: "7,400+",
+        url: "https://mood.com/product/hero-dose-rapid-onset-thc-gummies",
+        why: "For experienced daytime users who want strong effects with a fast timeline. Nano-emulsion delivers in 15 to 30 minutes with serious potency."
+      },
+      "regular_rest_fast": {
+        name: "Hero Dose Rapid Onset THC Gummies",
+        thc: "Strong (nano)",
+        onset: "15-30 min",
+        price: "$39",
+        reviews: "7,400+",
+        url: "https://mood.com/product/hero-dose-rapid-onset-thc-gummies",
+        why: "When you know exactly what you want and you do not want to wait for it. The Hero Dose delivers fast, strong effects for experienced users ready to unwind."
+      },
+      "regular_social_fast": {
+        name: "Hero Dose Rapid Onset THC Gummies",
+        thc: "Strong (nano)",
+        onset: "15-30 min",
+        price: "$39",
+        reviews: "7,400+",
+        url: "https://mood.com/product/hero-dose-rapid-onset-thc-gummies",
+        why: "Maximum potency with fast onset for social occasions. Experienced users who want the strongest available option in a quick-hitting format."
+      }
+    };
+
+    /* ===== QUIZ STATE ===== */
+    var currentStep = 1;
+    var answers = {};
+
+    /* ===== FUNCTIONS ===== */
+    function selectOption(el) {
+      var step = el.getAttribute("data-step");
+      var value = el.getAttribute("data-value");
+
+      /* Deselect siblings */
+      var siblings = el.parentElement.querySelectorAll(".option-pill");
+      for (var i = 0; i < siblings.length; i++) {
+        siblings[i].classList.remove("selected");
+      }
+      el.classList.add("selected");
+
+      /* Store answer */
+      answers["step" + step] = value;
+
+      /* Auto-advance after brief delay */
+      setTimeout(function() {
+        if (parseInt(step) < 3) {
+          goToStep(parseInt(step) + 1);
+        } else {
+          showResult();
+        }
+      }, 350);
+    }
+
+    function goToStep(stepNum) {
+      var current = document.getElementById("step-" + currentStep);
+      var next = document.getElementById("step-" + stepNum);
+
+      /* Animate out */
+      current.classList.remove("active");
+      if (stepNum > currentStep) {
+        current.classList.add("exit-left");
+      }
+
+      /* Update progress */
+      for (var i = 1; i <= 3; i++) {
+        var seg = document.getElementById("prog-" + i);
+        seg.classList.remove("active", "complete");
+        if (i < stepNum) seg.classList.add("complete");
+        if (i === stepNum) seg.classList.add("active");
+      }
+
+      currentStep = stepNum;
+
+      /* Animate in after brief delay */
+      setTimeout(function() {
+        current.classList.remove("exit-left");
+        next.classList.add("active");
+
+        /* Show/hide back button */
+        document.getElementById("back-btn").style.visibility =
+          stepNum > 1 ? "visible" : "hidden";
+
+        sendHeight();
+      }, 100);
+    }
+
+    function showResult() {
+      var key = answers.step1 + "_" + answers.step2 + "_" + answers.step3;
+      var product = products[key];
+
+      if (!product) {
+        /* Fallback to the best-seller */
+        product = products["some_classic_standard"];
+      }
+
+      /* Populate result */
+      document.getElementById("result-name").textContent = product.name;
+      document.getElementById("result-thc").textContent = product.thc;
+      document.getElementById("result-onset").textContent = product.onset;
+      document.getElementById("result-price").textContent = product.price;
+      document.getElementById("result-reviews").textContent = product.reviews;
+      document.getElementById("result-why").textContent = product.why;
+      document.getElementById("result-link").href = product.url;
+
+      /* Transition to result */
+      var current = document.getElementById("step-3");
+      current.classList.remove("active");
+      current.classList.add("exit-left");
+
+      /* Complete all progress */
+      for (var i = 1; i <= 3; i++) {
+        document.getElementById("prog-" + i).classList.remove("active");
+        document.getElementById("prog-" + i).classList.add("complete");
+      }
+
+      setTimeout(function() {
+        current.classList.remove("exit-left");
+        document.getElementById("step-result").classList.add("active");
+        currentStep = 4;
+
+        /* Swap back button for restart */
+        var backBtn = document.getElementById("back-btn");
+        backBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg> Start over';
+        backBtn.style.visibility = "visible";
+        backBtn.onclick = restart;
+
+        sendHeight();
+      }, 100);
+    }
+
+    function goBack() {
+      if (currentStep <= 1) return;
+
+      var current = document.getElementById("step-" + currentStep);
+      var prev = document.getElementById("step-" + (currentStep - 1));
+
+      current.classList.remove("active");
+
+      /* Update progress */
+      var prevStep = currentStep - 1;
+      for (var i = 1; i <= 3; i++) {
+        var seg = document.getElementById("prog-" + i);
+        seg.classList.remove("active", "complete");
+        if (i < prevStep) seg.classList.add("complete");
+        if (i === prevStep) seg.classList.add("active");
+      }
+
+      currentStep = prevStep;
+
+      setTimeout(function() {
+        prev.classList.add("active");
+        document.getElementById("back-btn").style.visibility =
+          currentStep > 1 ? "visible" : "hidden";
+        sendHeight();
+      }, 100);
+    }
+
+    function restart() {
+      /* Reset state */
+      answers = {};
+      currentStep = 1;
+
+      /* Reset all steps */
+      var steps = document.querySelectorAll(".step");
+      for (var i = 0; i < steps.length; i++) {
+        steps[i].classList.remove("active", "exit-left");
+      }
+
+      /* Reset selections */
+      var pills = document.querySelectorAll(".option-pill");
+      for (var i = 0; i < pills.length; i++) {
+        pills[i].classList.remove("selected");
+      }
+
+      /* Reset progress */
+      for (var i = 1; i <= 3; i++) {
+        var seg = document.getElementById("prog-" + i);
+        seg.classList.remove("active", "complete");
+        if (i === 1) seg.classList.add("active");
+      }
+
+      /* Show step 1 */
+      document.getElementById("step-1").classList.add("active");
+
+      /* Reset back button */
+      var backBtn = document.getElementById("back-btn");
+      backBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg> Back';
+      backBtn.style.visibility = "hidden";
+      backBtn.onclick = goBack;
+
+      sendHeight();
+    }
+
+    /* ===== IFRAME HEIGHT COMMUNICATION ===== */
+    function sendHeight() {
+      setTimeout(function() {
+        var height = document.querySelector(".widget-wrapper").offsetHeight;
+        window.parent.postMessage({ type: "resize", height: height + 20 }, "*");
+      }, 200);
+    }
+
+    /* Send initial height */
+    window.addEventListener("load", function() {
+      sendHeight();
+    });
+
+    /* Observe size changes */
+    if (typeof ResizeObserver !== "undefined") {
+      var observer = new ResizeObserver(function() {
+        sendHeight();
+      });
+      observer.observe(document.querySelector(".widget-wrapper"));
+    }
+  </script>
+</body>
+</html>
